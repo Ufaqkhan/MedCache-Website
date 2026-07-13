@@ -17,7 +17,7 @@
   --radius-xl: 34px;
   --radius-lg: 24px;
   --radius-md: 16px;
-  --container: min(1720px, calc(100vw - 96px));
+  --container: min(1640px, calc(100vw - 176px));
 }
 
 * { box-sizing: border-box; }
@@ -608,6 +608,10 @@ code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; scroll-behavior: auto !important; transition-duration: 0.001ms !important; }
+}
+
+@media (max-width: 1200px) {
+  :root { --container: min(1080px, calc(100vw - 64px)); }
 }
 
 @media (max-width: 1050px) {
