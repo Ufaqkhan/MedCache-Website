@@ -1,0 +1,9 @@
+# Local preview state
+server.log
+server.pid
+
+# OS/editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

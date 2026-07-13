@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="MedCache is a training-free, probe-free, spatially aware cache for accelerated medical video generation."
+    >
+    <meta name="theme-color" content="#f6fbf8">
+    <title>MedCache | Training-Free Spatially Aware Caching</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css?v=10">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="#top" aria-label="MedCache home">
+        <img src="assets/medcache-logo.png" alt="" class="brand-mark">
+        <span>MedCache</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" data-nav-toggle>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="site-nav" aria-label="Primary navigation" data-nav>
+        <a href="#method">Method</a>
+        <a href="#qualitative">Qualitative</a>
+        <a href="#results">Results</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="mesh-bg" aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div class="hero-copy reveal">
+            <p class="eyebrow">Medical video generation / training-free acceleration</p>
+            <h1><span class="title-name">MedCache:</span> Training-free spatially aware caching for medical video generation.</h1>
+            <div class="hero-authors" aria-label="Authors">
+              <span>Ufaq Khan</span>
+              <span>Umair Nawaz</span>
+              <span>Sathira Silva</span>
+              <span>Numan Saeed</span>
+              <span>Muhammad Umer Sheikh</span>
+              <span>Muhammad Bilal</span>
+              <span>Junaid Qadir</span>
+              <span>Lena Maier-Hein</span>
+              <span>Yutong Xie</span>
+              <span>Muhammad Haris Khan</span>
+            </div>
+            <p class="hero-lede">
+              <strong>MedCache</strong> accelerates rectified-flow medical video generation by estimating cache-reuse
+              risk directly in latent space. The cache protects localized structures such as tool-tissue contact,
+              anatomical interfaces, fluid boundaries, and motion-sensitive details without probing the generator.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#" data-placeholder-link aria-label="arXiv link">arXiv</a>
+              <span class="button secondary is-disabled" aria-label="Code coming soon">Code <small>Coming soon</small></span>
+              <a class="button ghost" href="#method">Method</a>
+            </div>
+          </div>
+
+          <aside class="hero-panel reveal" aria-label="MedCache summary panel">
+            <div class="panel-top"><span class="live-dot"></span> Probe-free cache controller</div>
+            <div class="stat-matrix">
+              <div><span>H-Surgical 2B T2W</span><strong>2.86&times;</strong><p>95 s latency, 0.837 Total</p></div>
+              <div><span>H-Surgical 2B I2W</span><strong>2.31&times;</strong><p>21.05 s latency, 0.850 Total</p></div>
+              <div><span>WAN2.1 14B I2W</span><strong>3.77&times;</strong><p>highest reported speedup</p></div>
+              <div><span>HunyuanVideo VBench</span><strong>3.44&times;</strong><p>0.899 Total transfer result</p></div>
+            </div>
+            <figure class="hero-thumb">
+              <img src="assets/figures/speedup-chart.png" alt="MedCache speedup chart across model settings">
+            </figure>
+          </aside>
+        </div>
+
+      </section>
+
+
+      <section class="section" id="motivation">
+        <div class="container section-grid">
+          <div class="section-title reveal">
+            <p class="eyebrow">Motivation</p>
+            <h2>Medical video caching needs spatial risk, not only global drift.</h2>
+          </div>
+          <div class="section-body reveal">
+            <p>
+              Lightweight caches are fast but collapse latent change into one scalar. Probe-based caches recover richer
+              signals but execute part of the network before deciding whether to skip. MedCache targets the third design
+              point: spatially selective reuse from cheap latent operations.
+            </p>
+          </div>
+        </div>
+
+        <div class="container critique-grid">
+          <article class="critique-card reveal"><span>Spatial asymmetry</span><h3>Small regions can dominate clinical relevance.</h3><p>Tool boundaries, tissue deformation, mucosal texture, and ultrasound-like interfaces can be decisive even when the global frame is stable.</p></article>
+          <article class="critique-card reveal"><span>Probe-free decision</span><h3>The cache decision should not spend the speedup.</h3><p>MedCache reads boundary, high-frequency, and relative-motion cues directly from the latent, avoiding fixed transformer-block probe cost.</p></article>
+          <article class="critique-card reveal"><span>Training-free use</span><h3>No retraining or architecture changes.</h3><p>The method is inserted at inference time and evaluated on released WAN2.1, Cosmos-Predict-2.5, Cosmos-H-Surgical, and HunyuanVideo settings.</p></article>
+        </div>
+      </section>
+
+      <section class="section method" id="method">
+        <div class="container section-grid section-grid-top">
+          <div class="section-title reveal">
+            <p class="eyebrow">Method</p>
+            <h2>MedCache adds a spatially aware cache-decision layer.</h2>
+          </div>
+          <div class="section-body reveal">
+            <p>
+              The framework has three components: a latent-derived spatial risk map, risk-weighted accumulated drift,
+              and a lazy high-frequency consistency guard. A prompt-derived domain prior scales the threshold but does
+              not replace the latent decision signal.
+            </p>
+          </div>
+        </div>
+
+        <div class="container paper-figure reveal">
+          <img src="assets/figures/medcache-main-paper.png" alt="MedCache framework diagram from the paper" loading="lazy">
+          <figcaption>
+            <strong>Main framework.</strong> A prompt-derived prior sets the effective threshold, a latent-derived spatial
+            risk map reweights drift estimation, and a lazy high-frequency guard is evaluated only in borderline cases.
+          </figcaption>
+        </div>
+
+        <div class="container equation-board reveal" aria-label="MedCache equations">
+          <article class="equation-card">
+            <span>Latent collapse</span>
+            <math display="block"><mrow><msub><mover><mi>x</mi><mo>&OverBar;</mo></mover><mrow><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>C</mi><mi>T</mi></mrow></mfrac><msub><mo>&sum;</mo><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mi>x</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub></mrow></math>
+          </article>
+          <article class="equation-card">
+            <span>Spatial risk map</span>
+            <math display="block"><mrow><mi>r</mi><mo>=</mo><msub><mi>clip</mi><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></mrow></msub><mo>(</mo><msub><mi>&alpha;</mi><mi>S</mi></msub><mover><mi>S</mi><mo>~</mo></mover><mo>+</mo><msub><mi>&alpha;</mi><mi>F</mi></msub><mover><mi>F</mi><mo>~</mo></mover><mo>+</mo><msub><mi>&alpha;</mi><mi>M</mi></msub><mover><mi>M</mi><mo>~</mo></mover><mo>)</mo></mrow></math>
+          </article>
+          <article class="equation-card wide">
+            <span>Risk-weighted accumulated drift</span>
+            <math display="block"><mrow><msubsup><mi>&delta;</mi><mi>n</mi><mi>MC</mi></msubsup><mo>=</mo><mfrac><mrow><msub><mi>E</mi><mrow><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>[</mo><mo>(</mo><mn>1</mn><mo>+</mo><mi>&beta;</mi><msub><mi>r</mi><mrow><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>)</mo><mo>|</mo><msub><mover><mi>x</mi><mo>&OverBar;</mo></mover><mi>n</mi></msub><mo>-</mo><msub><mover><mi>x</mi><mo>&OverBar;</mo></mover><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></msub><mo>|</mo><mo>]</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>&beta;</mi><msub><mi>E</mi><mrow><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>[</mo><msub><mi>r</mi><mrow><mi>h</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>]</mo></mrow></mfrac></mrow></math>
+          </article>
+          <article class="equation-card wide">
+            <span>Lazy guard</span>
+            <math display="block"><mrow><msub><mi>&rho;</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><msub><mo>&sum;</mo><mrow><mo>(</mo><mi>h</mi><mo>,</mo><mi>w</mi><mo>)</mo><mo>&isin;</mo><mi>&Omega;</mi></mrow></msub><msup><mrow><mo>(</mo><mi>&Delta;</mi><mo>*</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>n</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><msub><mo>&sum;</mo><mrow><mo>(</mo><mi>h</mi><mo>,</mo><mi>w</mi><mo>)</mo><mo>&isin;</mo><mi>&Omega;</mi></mrow></msub><msup><mrow><mo>(</mo><mi>&Delta;</mi><mo>*</mo><msub><mi>y</mi><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>&epsilon;</mi></mrow></mfrac><mo>,</mo><mtext>&nbsp; compute if &nbsp;</mtext><msub><mi>&rho;</mi><mi>n</mi></msub><mo>&gt;</mo><mn>1.50</mn></mrow></math>
+          </article>
+        </div>
+
+        <div class="container method-evidence" aria-label="MedCache mechanism in practice">
+          <div class="method-evidence-heading reveal">
+            <p class="eyebrow">Mechanism in practice</p>
+            <h3>First identify <em>where</em> reuse is risky. Then decide <em>when</em> it is safe.</h3>
+          </div>
+
+          <figure class="method-evidence-card method-evidence-risk reveal">
+            <div class="method-evidence-visual">
+              <img src="assets/figures/fig-risk-map.png" alt="Generated medical frame followed by structural, high-frequency, motion, and combined latent risk maps" loading="lazy">
+            </div>
+            <figcaption>
+              <span class="analysis-label">01 / Spatial readout</span>
+              <strong>Reuse risk is localized, not uniform.</strong>
+              <p>MedCache composes structural, high-frequency, and relative-motion evidence directly in latent space. The combined response concentrates around the instrument-tissue interaction without probing the generator.</p>
+              <ul class="risk-cue-list" aria-label="Risk map components">
+                <li><span class="cue-symbol cue-structure">S</span>Structure</li>
+                <li><span class="cue-symbol cue-frequency">F</span>Frequency</li>
+                <li><span class="cue-symbol cue-motion">M</span>Motion</li>
+              </ul>
+            </figcaption>
+          </figure>
+
+          <figure class="method-evidence-card method-evidence-decision reveal">
+            <figcaption>
+              <span class="analysis-label">02 / Temporal decision</span>
+              <strong>Safe reuse emerges after warm-up.</strong>
+              <p>Risk-weighted drift controls the denoising trajectory. On this representative Image2World rollout, MedCache settles into a stable skip/compute rhythm while preserving forced computation at the trajectory boundaries.</p>
+              <div class="trace-readout" aria-label="Representative trajectory statistics">
+                <span><b>21 / 35</b> steps skipped</span>
+                <span><b>0</b> guard recomputes</span>
+              </div>
+            </figcaption>
+            <div class="method-evidence-visual">
+              <img src="assets/figures/denoise.png" alt="Accumulated drift and MedCache skip or compute decisions across denoising steps" loading="lazy">
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="qualitative">
+        <div class="container section-grid">
+          <div class="section-title reveal"><p class="eyebrow">Qualitative Evidence</p><h2>Local structure is where cache failures become visible.</h2></div>
+          <div class="section-body reveal"><p>The paper includes Image2World and Text2World qualitative comparisons. These figures show the same conditioning or prompt across baselines, highlighting local degradation near active surgical regions and temporal coherence across rollout frames.</p></div>
+        </div>
+        <div class="container paper-figure reveal"><img src="assets/figures/qual-prompt.png" alt="Main Image2World qualitative comparison"><figcaption><strong>Main qualitative Image2World comparison.</strong> Given the same input image and prompt, WorldCache introduces local artifacts around the active tool-tissue interface, while MedCache preserves the corresponding region more coherently over time.</figcaption></div>
+        <div class="container figure-grid two-col">
+          <figure class="paper-figure reveal"><img src="assets/figures/supp-i2w-qualitative.png" alt="Supplementary Image2World qualitative comparisons"><figcaption><strong>Additional Image2World comparisons.</strong> Red boxes mark representative WorldCache artifacts; green boxes mark corresponding MedCache regions.</figcaption></figure>
+          <figure class="paper-figure reveal"><img src="assets/figures/supp-t2w-qualitative.png" alt="Supplementary Text2World qualitative comparisons"><figcaption><strong>Additional Text2World comparisons.</strong> MedCache maintains temporally coherent rollouts close to the uncached baseline while avoiding stronger texture degradation.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="section results" id="results">
+        <div class="container section-grid">
+          <div class="section-title reveal"><p class="eyebrow">Complete Results</p><h2>Main Text2World and Image2World tables.</h2></div>
+          <div class="section-body reveal"><p>Metrics follow the paper: Image Quality (IQ), Subject Consistency (SC), Background Consistency (BC), Motion Smoothness (MS), Total, latency, and speedup relative to the uncached baseline.</p></div>
+        </div>
+
+        <div class="container result-switcher reveal">
+          <div class="result-toolbar">
+            <div class="tab-controls" role="tablist" aria-label="Result setting"><button class="tab-button active" type="button" role="tab" aria-selected="true" data-tab="t2w">Text2World</button><button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="i2w">Image2World</button></div>
+            <div class="result-legend" aria-label="Result ranking legend">
+              <span><strong class="best-value">Best</strong> accelerated</span>
+              <span><span class="second-value">Second best</span> accelerated</span>
+              <span class="baseline-note">Uncached baseline excluded from ranking</span>
+            </div>
+          </div>
+
+          <div class="tab-panel active" id="panel-t2w" role="tabpanel">
+            <div class="table-scroll"><table class="paper-table"><thead><tr><th>Setting</th><th>Model</th><th>Method</th><th>IQ</th><th>SC</th><th>BC</th><th>MS</th><th>Total</th><th>Latency</th><th>SpeedUp</th></tr></thead><tbody>
+              <tr class="group"><td colspan="10">Small-scale models -- Text2World</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>Baseline</td><td>0.751</td><td>0.959</td><td>0.961</td><td>0.991</td><td>0.916</td><td>271.00</td><td>1.00x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>FasterCache</td><td>0.383</td><td>0.917</td><td><span class="second-value">0.943</span></td><td>0.936</td><td>0.795</td><td><strong class="best-value">102.00</strong></td><td><strong class="best-value">2.65x</strong></td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>EasyCache</td><td>0.691</td><td>0.878</td><td>0.908</td><td>0.975</td><td>0.863</td><td>198.00</td><td>1.37x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>DiCache</td><td><span class="second-value">0.725</span></td><td><strong class="best-value">0.948</strong></td><td><strong class="best-value">0.957</strong></td><td>0.977</td><td><strong class="best-value">0.902</strong></td><td>205.00</td><td>1.32x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>WorldCache</td><td>0.701</td><td><span class="second-value">0.932</span></td><td><span class="second-value">0.943</span></td><td><span class="second-value">0.987</span></td><td>0.891</td><td>128.00</td><td>2.12x</td></tr>
+              <tr class="ours"><td>T2W</td><td>Cosmos-Predict-2.5 2B</td><td>MedCache</td><td><strong class="best-value">0.747</strong></td><td>0.918</td><td>0.942</td><td><strong class="best-value">0.990</strong></td><td><span class="second-value">0.899</span></td><td><span class="second-value">108.00</span></td><td><span class="second-value">2.51x</span></td></tr>
+              <tr><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>Baseline</td><td>0.625</td><td>0.906</td><td>0.934</td><td>0.982</td><td>0.862</td><td>272.00</td><td>1.00x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>FasterCache</td><td>0.348</td><td><strong class="best-value">0.893</strong></td><td><strong class="best-value">0.971</strong></td><td>0.962</td><td>0.794</td><td><span class="second-value">130.00</span></td><td><span class="second-value">2.09x</span></td></tr>
+              <tr><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>EasyCache</td><td>0.462</td><td>0.774</td><td>0.899</td><td>0.933</td><td>0.767</td><td>185.00</td><td>1.47x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>DiCache</td><td>0.445</td><td>0.868</td><td><span class="second-value">0.930</span></td><td>0.981</td><td>0.806</td><td>250.00</td><td>1.09x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>WorldCache</td><td><span class="second-value">0.467</span></td><td>0.877</td><td>0.929</td><td><span class="second-value">0.984</span></td><td><span class="second-value">0.814</span></td><td>140.00</td><td>1.94x</td></tr>
+              <tr class="ours"><td>T2W</td><td>Cosmos-H-Surgical 2B</td><td>MedCache</td><td><strong class="best-value">0.549</strong></td><td><span class="second-value">0.884</span></td><td>0.928</td><td><strong class="best-value">0.986</strong></td><td><strong class="best-value">0.837</strong></td><td><strong class="best-value">95.00</strong></td><td><strong class="best-value">2.86x</strong></td></tr>
+              <tr class="group"><td colspan="10">Large-scale models -- Text2World</td></tr>
+              <tr><td>T2W</td><td>WAN2.1 14B</td><td>Baseline</td><td>0.713</td><td>0.947</td><td>0.968</td><td>0.990</td><td>0.904</td><td>663.52</td><td>1.00x</td></tr>
+              <tr><td>T2W</td><td>WAN2.1 14B</td><td>EasyCache</td><td><strong class="best-value">0.713</strong></td><td><strong class="best-value">0.933</strong></td><td><strong class="best-value">0.963</strong></td><td><strong class="best-value">0.987</strong></td><td><strong class="best-value">0.898</strong></td><td>560.62</td><td>1.18x</td></tr>
+              <tr><td>T2W</td><td>WAN2.1 14B</td><td>FasterCache</td><td><span class="second-value">0.711</span></td><td><span class="second-value">0.929</span></td><td><span class="second-value">0.961</span></td><td><span class="second-value">0.986</span></td><td><span class="second-value">0.897</span></td><td><span class="second-value">345.58</span></td><td><span class="second-value">1.92x</span></td></tr>
+              <tr><td>T2W</td><td>WAN2.1 14B</td><td>DiCache</td><td><strong class="best-value">0.713</strong></td><td><strong class="best-value">0.933</strong></td><td>0.960</td><td><strong class="best-value">0.987</strong></td><td><strong class="best-value">0.898</strong></td><td>562.77</td><td>1.18x</td></tr>
+              <tr><td>T2W</td><td>WAN2.1 14B</td><td>WorldCache</td><td><strong class="best-value">0.713</strong></td><td><strong class="best-value">0.933</strong></td><td>0.960</td><td><strong class="best-value">0.987</strong></td><td><strong class="best-value">0.898</strong></td><td>561.13</td><td>1.18x</td></tr>
+              <tr class="ours"><td>T2W</td><td>WAN2.1 14B</td><td>MedCache</td><td>0.704</td><td>0.925</td><td>0.949</td><td><strong class="best-value">0.987</strong></td><td>0.891</td><td><strong class="best-value">183.09</strong></td><td><strong class="best-value">3.62x</strong></td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>Baseline</td><td>0.726</td><td>0.929</td><td>0.941</td><td>0.987</td><td>0.896</td><td>767.97</td><td>1.00x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>FasterCache</td><td>0.478</td><td>0.916</td><td>0.936</td><td>0.886</td><td>0.804</td><td>442.36</td><td>1.74x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>EasyCache</td><td>0.706</td><td><strong class="best-value">0.928</strong></td><td><strong class="best-value">0.944</strong></td><td><span class="second-value">0.986</span></td><td><span class="second-value">0.891</span></td><td>434.60</td><td>1.78x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>DiCache</td><td><span class="second-value">0.723</span></td><td><strong class="best-value">0.928</strong></td><td><span class="second-value">0.942</span></td><td>0.985</td><td><strong class="best-value">0.895</strong></td><td>700.64</td><td>1.10x</td></tr>
+              <tr><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>WorldCache</td><td>0.715</td><td>0.916</td><td>0.937</td><td>0.984</td><td>0.888</td><td><span class="second-value">365.05</span></td><td><span class="second-value">2.10x</span></td></tr>
+              <tr class="ours"><td>T2W</td><td>Cosmos-Predict-2.5 14B</td><td>MedCache</td><td><strong class="best-value">0.725</strong></td><td><span class="second-value">0.923</span></td><td><strong class="best-value">0.944</strong></td><td><strong class="best-value">0.987</strong></td><td><strong class="best-value">0.895</strong></td><td><strong class="best-value">331.40</strong></td><td><strong class="best-value">2.32x</strong></td></tr>
+            </tbody></table></div>
+          </div>
+
+          <div class="tab-panel" id="panel-i2w" role="tabpanel" hidden>
+            <div class="table-scroll"><table class="paper-table"><thead><tr><th>Setting</th><th>Model</th><th>Method</th><th>IQ</th><th>SC</th><th>BC</th><th>MS</th><th>Total</th><th>Latency</th><th>SpeedUp</th></tr></thead><tbody>
+              <tr class="group"><td colspan="10">Small-scale models -- Image2World</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>Baseline</td><td>0.640</td><td>0.718</td><td>0.850</td><td>0.959</td><td>0.792</td><td>52.14</td><td>1.00x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>FasterCache</td><td>0.377</td><td>0.510</td><td>0.708</td><td>0.920</td><td>0.629</td><td>29.24</td><td>1.78x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>EasyCache</td><td>0.620</td><td><span class="second-value">0.720</span></td><td><span class="second-value">0.851</span></td><td>0.960</td><td><span class="second-value">0.788</span></td><td>43.59</td><td>1.20x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>DiCache</td><td><strong class="best-value">0.633</strong></td><td>0.714</td><td>0.845</td><td>0.959</td><td><span class="second-value">0.788</span></td><td>36.61</td><td>1.42x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>WorldCache</td><td>0.581</td><td>0.717</td><td>0.848</td><td><span class="second-value">0.964</span></td><td>0.778</td><td><span class="second-value">27.50</span></td><td><span class="second-value">1.90x</span></td></tr>
+              <tr class="ours"><td>I2W</td><td>Cosmos-Predict-2.5 2B</td><td>MedCache</td><td><span class="second-value">0.628</span></td><td><strong class="best-value">0.723</strong></td><td><strong class="best-value">0.862</strong></td><td><strong class="best-value">0.968</strong></td><td><strong class="best-value">0.795</strong></td><td><strong class="best-value">22.91</strong></td><td><strong class="best-value">2.28x</strong></td></tr>
+              <tr><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>Baseline</td><td>0.604</td><td>0.881</td><td>0.948</td><td>0.968</td><td>0.850</td><td>48.65</td><td>1.00x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>FasterCache</td><td>0.414</td><td>0.514</td><td>0.720</td><td>0.901</td><td>0.637</td><td><span class="second-value">23.57</span></td><td><span class="second-value">2.06x</span></td></tr>
+              <tr><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>EasyCache</td><td><span class="second-value">0.590</span></td><td><span class="second-value">0.882</span></td><td><span class="second-value">0.947</span></td><td><span class="second-value">0.970</span></td><td><span class="second-value">0.847</span></td><td>31.45</td><td>1.55x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>DiCache</td><td>0.577</td><td>0.861</td><td>0.934</td><td>0.965</td><td>0.834</td><td>29.25</td><td>1.66x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>WorldCache</td><td>0.587</td><td>0.864</td><td>0.933</td><td><strong class="best-value">0.973</strong></td><td>0.839</td><td>26.12</td><td>1.86x</td></tr>
+              <tr class="ours"><td>I2W</td><td>Cosmos-H-Surgical 2B</td><td>MedCache</td><td><strong class="best-value">0.592</strong></td><td><strong class="best-value">0.884</strong></td><td><strong class="best-value">0.950</strong></td><td><strong class="best-value">0.973</strong></td><td><strong class="best-value">0.850</strong></td><td><strong class="best-value">21.05</strong></td><td><strong class="best-value">2.31x</strong></td></tr>
+              <tr class="group"><td colspan="10">Large-scale models -- Image2World</td></tr>
+              <tr><td>I2W</td><td>WAN2.1 14B</td><td>Baseline</td><td>0.719</td><td>0.876</td><td>0.956</td><td>0.987</td><td>0.885</td><td>524.44</td><td>1.00x</td></tr>
+              <tr><td>I2W</td><td>WAN2.1 14B</td><td>FasterCache</td><td><span class="second-value">0.718</span></td><td><span class="second-value">0.877</span></td><td><span class="second-value">0.956</span></td><td><strong class="best-value">0.987</strong></td><td><span class="second-value">0.884</span></td><td>247.14</td><td>2.12x</td></tr>
+              <tr><td>I2W</td><td>WAN2.1 14B</td><td>EasyCache</td><td>0.709</td><td><strong class="best-value">0.880</strong></td><td>0.955</td><td><strong class="best-value">0.987</strong></td><td>0.883</td><td><span class="second-value">181.03</span></td><td><span class="second-value">2.90x</span></td></tr>
+              <tr><td>I2W</td><td>WAN2.1 14B</td><td>DiCache</td><td><strong class="best-value">0.719</strong></td><td>0.876</td><td><strong class="best-value">0.957</strong></td><td><strong class="best-value">0.987</strong></td><td><strong class="best-value">0.885</strong></td><td>257.32</td><td>2.04x</td></tr>
+              <tr><td>I2W</td><td>WAN2.1 14B</td><td>WorldCache</td><td>0.717</td><td>0.876</td><td><span class="second-value">0.956</span></td><td><span class="second-value">0.986</span></td><td><span class="second-value">0.884</span></td><td>259.49</td><td>2.02x</td></tr>
+              <tr class="ours"><td>I2W</td><td>WAN2.1 14B</td><td>MedCache</td><td>0.717</td><td>0.876</td><td>0.953</td><td>0.985</td><td>0.883</td><td><strong class="best-value">138.97</strong></td><td><strong class="best-value">3.77x</strong></td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>Baseline</td><td>0.677</td><td>0.865</td><td>0.937</td><td>0.980</td><td>0.865</td><td>207.26</td><td>1.00x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>FasterCache</td><td>0.474</td><td>0.512</td><td>0.722</td><td>0.886</td><td>0.649</td><td>130.27</td><td>1.59x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>EasyCache</td><td><span class="second-value">0.671</span></td><td><span class="second-value">0.870</span></td><td><span class="second-value">0.944</span></td><td><span class="second-value">0.981</span></td><td><span class="second-value">0.867</span></td><td>102.85</td><td>2.02x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>DiCache</td><td><span class="second-value">0.671</span></td><td>0.860</td><td>0.931</td><td>0.980</td><td>0.861</td><td>162.43</td><td>1.28x</td></tr>
+              <tr><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>WorldCache</td><td>0.655</td><td>0.825</td><td>0.911</td><td>0.980</td><td>0.843</td><td><span class="second-value">91.74</span></td><td><span class="second-value">2.26x</span></td></tr>
+              <tr class="ours"><td>I2W</td><td>Cosmos-Predict-2.5 14B</td><td>MedCache</td><td><strong class="best-value">0.678</strong></td><td><strong class="best-value">0.872</strong></td><td><strong class="best-value">0.945</strong></td><td><strong class="best-value">0.984</strong></td><td><strong class="best-value">0.870</strong></td><td><strong class="best-value">76.80</strong></td><td><strong class="best-value">2.70x</strong></td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="ablations">
+        <div class="container section-grid"><div class="section-title reveal"><p class="eyebrow">Ablations + Analysis</p><h2>Component, domain-prior, VBench, and sensitivity evidence.</h2></div><div class="section-body reveal"><p>The ablation map separates speed-driving components from fidelity safeguards and includes transfer to a generic VBench/HunyuanVideo setting.</p></div></div>
+        <div class="container table-grid">
+          <div class="table-scroll reveal"><h3>Component removal: Cosmos-H-Surgical Image2World</h3><table class="paper-table compact"><thead><tr><th>Config</th><th>Wall</th><th>Speedup</th><th>Skip</th><th>IQ</th><th>SC</th><th>BC</th><th>MS</th><th>Total</th></tr></thead><tbody><tr><td>Vanilla</td><td>55.7</td><td>1.00x</td><td>-</td><td>0.610</td><td>0.866</td><td>0.946</td><td>0.952</td><td>0.844</td></tr><tr><td>EasyCache</td><td>40.1</td><td>1.39x</td><td>-</td><td>0.594</td><td>0.865</td><td>0.943</td><td>0.959</td><td>0.840</td></tr><tr><td>+ risk weighting</td><td>22.1</td><td>2.52x</td><td>64.0%</td><td>0.593</td><td>0.862</td><td>0.943</td><td>0.961</td><td>0.840</td></tr><tr><td>+ domain prior</td><td>23.5</td><td>2.37x</td><td>61.1%</td><td>0.593</td><td>0.865</td><td>0.942</td><td>0.960</td><td>0.840</td></tr><tr class="ours"><td>+ lazy guard</td><td>23.5</td><td>2.37x</td><td>61.1%</td><td>0.612</td><td>0.867</td><td>0.946</td><td>0.960</td><td>0.846</td></tr></tbody></table></div>
+          <div class="table-scroll reveal"><h3>VBench transfer: HunyuanVideo</h3><table class="paper-table compact"><thead><tr><th>Method</th><th>IQ</th><th>SC</th><th>BC</th><th>MS</th><th>Total</th><th>Latency</th><th>SpeedUp</th></tr></thead><tbody><tr><td>Baseline</td><td>0.661</td><td>0.960</td><td>0.971</td><td>0.993</td><td>0.896</td><td>984.04</td><td>1.00x</td></tr><tr><td>EasyCache</td><td>0.662</td><td>0.962</td><td>0.972</td><td>0.993</td><td>0.897</td><td>485.68</td><td>2.03x</td></tr><tr><td>WorldCache</td><td>0.637</td><td>0.959</td><td>0.971</td><td>0.993</td><td>0.890</td><td>334.78</td><td>2.93x</td></tr><tr class="ours"><td>MedCache</td><td>0.664</td><td>0.961</td><td>0.974</td><td>0.995</td><td>0.899</td><td>286.54</td><td>3.44x</td></tr></tbody></table></div>
+          <div class="table-scroll reveal"><h3>Per-domain skip shift</h3><table class="paper-table compact"><thead><tr><th>Domain</th><th>Sigma</th><th>NoPrior skip</th><th>WithPrior skip</th><th>Delta</th></tr></thead><tbody><tr><td>Intervention</td><td>0.70</td><td>48.6%</td><td>58.1%</td><td>+9.5 pp</td></tr><tr><td>Diagnostic imaging</td><td>0.85</td><td>59.0%</td><td>62.9%</td><td>+3.9 pp</td></tr><tr><td>Clinical exam</td><td>0.95</td><td>60.0%</td><td>61.9%</td><td>+1.9 pp</td></tr><tr><td>Rehabilitation</td><td>1.00</td><td>59.0%</td><td>59.0%</td><td>0.0 pp</td></tr><tr><td>Animation/education</td><td>1.25</td><td>62.9%</td><td>61.9%</td><td>-1.0 pp</td></tr><tr class="ours"><td>All mean</td><td>N/A</td><td>57.9%</td><td>60.8%</td><td>+2.9 pp</td></tr></tbody></table></div>
+          <div class="table-scroll reveal"><h3>Risk-map composition</h3><table class="paper-table compact"><thead><tr><th>Config</th><th>Speedup</th><th>Skip</th><th>wS</th><th>(wM,wF)</th><th>IQ</th><th>SC</th><th>BC</th><th>MS</th><th>Total</th></tr></thead><tbody><tr><td>Vanilla</td><td>1.00x</td><td>-</td><td>-</td><td>-</td><td>0.610</td><td>0.866</td><td>0.946</td><td>0.952</td><td>0.844</td></tr><tr><td>M-only</td><td>2.28x</td><td>61.4%</td><td>0.0</td><td>(1.25,0.0)</td><td>0.593</td><td>0.864</td><td>0.943</td><td>0.960</td><td>0.840</td></tr><tr><td>S-only</td><td>2.23x</td><td>60.0%</td><td>1.0</td><td>(0.0,0.0)</td><td>0.592</td><td>0.866</td><td>0.944</td><td>0.959</td><td>0.840</td></tr><tr><td>S+M</td><td>2.29x</td><td>60.0%</td><td>1.0</td><td>(1.25,0.0)</td><td>0.593</td><td>0.866</td><td>0.944</td><td>0.959</td><td>0.841</td></tr><tr class="ours"><td>S+F+M</td><td>2.24x</td><td>60.0%</td><td>1.0</td><td>(1.25,0.75)</td><td>0.601</td><td>0.867</td><td>0.946</td><td>0.960</td><td>0.844</td></tr></tbody></table></div>
+        </div>
+        <div class="container analysis-gallery">
+          <figure class="paper-figure analysis-card reveal">
+            <div class="analysis-visual"><img src="assets/figures/fig-probe-tax.png" alt="Probe overhead analysis"></div>
+            <figcaption><span class="analysis-label">Efficiency audit</span><strong>Where probe cost consumes acceleration</strong><p>WorldCache pays a fixed network-probe cost before each reuse decision. MedCache keeps gross and measured speedups closely aligned by using latent arithmetic instead.</p></figcaption>
+          </figure>
+          <figure class="paper-figure analysis-card reveal">
+            <div class="analysis-visual"><img src="assets/figures/sensitivity-grid.png" alt="Sensitivity of MedCache to tau, beta, and kappa"></div>
+            <figcaption><span class="analysis-label">Sensitivity study</span><strong>A predictable operating region</strong><p>Sweeps over tau, beta, and kappa expose smooth, interpretable speed-quality behavior around the selected default.</p></figcaption>
+          </figure>
+          <figure class="paper-figure analysis-card analysis-feature reveal">
+            <div class="analysis-visual"><img src="assets/figures/pareto-tradeoff.png" alt="Pareto speed and quality tradeoff"></div>
+            <figcaption><span class="analysis-label">Pareto analysis</span><strong>One clear control for the speed-quality frontier</strong><p>Kappa provides the strongest operating-point control, while beta remains comparatively stable near the default. The highlighted MedCache point sits in the balanced region of the measured frontier.</p></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section artifacts" id="artifacts">
+        <div class="container artifact-grid reveal"><div><p class="eyebrow">Resources</p><h2>Paper, code, and citation.</h2><p>Citation details are available below. The arXiv record and public implementation will be linked here at release.</p></div><div class="artifact-links"><a class="button primary" href="#" data-placeholder-link aria-label="arXiv link">arXiv</a><span class="button secondary is-disabled" aria-label="Code coming soon">Code <small>Coming soon</small></span><a class="button ghost" href="#citation">Citation</a></div></div>
+        <div class="container citation-card reveal" id="citation"><div class="citation-head"><div><p class="eyebrow">Citation</p><h2>BibTeX</h2></div><button class="copy-button" type="button" data-copy-citation>Copy BibTeX</button></div><pre><code id="bibtex">@misc{khan2026medcache,
+  title  = {MedCache: Training-Free Spatially Aware Caching for Accelerated Medical Video Generation},
+  author = {Khan, Ufaq and Nawaz, Umair and Silva, Sathira and Saeed, Numan and Sheikh, Muhammad Umer and Bilal, Muhammad and Qadir, Junaid and Maier-Hein, Lena and Xie, Yutong and Khan, Muhammad Haris},
+  year   = {2026},
+  note   = {Manuscript under review}
+}</code></pre></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="container footer-grid"><p>MedCache: Training-Free Spatially Aware Caching for Accelerated Medical Video Generation</p><a href="#top">Back to top</a></div></footer>
+    <script src="script.js"></script>
+  </body>
+</html>
